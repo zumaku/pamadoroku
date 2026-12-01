@@ -116,6 +116,11 @@
             line-height: 0.75;
             letter-spacing: -0.04em;
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .timer.focus-format {
+            font-size: 13vw;
         }
 
         /* Tombol Navigasi */
@@ -157,6 +162,50 @@
             transform: scale(1.1);
         }
 
+        /* Switcher Mode di Layar Utama */
+        .mode-switch {
+            position: absolute;
+            top: 2.5rem;
+            left: 50%;
+            -webkit-transform: translateX(-50%);
+            transform: translateX(-50%);
+            z-index: 10;
+            display: -webkit-flex;
+            display: flex;
+            background: rgba(20, 20, 20, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 4px;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+        }
+
+        .mode-switch.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .mode-switch-btn {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.65);
+            border: none;
+            border-radius: 999px;
+            padding: 0.45rem 1.1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 400;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .mode-switch-btn.active {
+            background: var(--bg-yellow);
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
         /* Responsivitas untuk HP seperti J2 Prime */
         @media (max-width: 768px) {
             .timer {
@@ -164,12 +213,25 @@
                 bottom: 2rem;
                 left: 2rem;
             }
+            .timer.focus-format {
+                font-size: 16vw;
+                left: 1.5rem;
+            }
             .main-text { font-size: 10vw; }
             .sub-text { font-size: 4vw; margin-top: 0.5rem; }
             
             .settings-btn { top: 1.5rem; right: 1.5rem; }
             .fullscreen-btn { top: 1.5rem; left: 1.5rem; }
             .icon-btn svg { width: 2rem; height: 2rem; }
+
+            .mode-switch {
+                top: 1.35rem;
+                padding: 3px;
+            }
+            .mode-switch-btn {
+                padding: 0.4rem 0.75rem;
+                font-size: 0.8rem;
+            }
             
             .message { margin-top: 18vh; }
         }
@@ -205,6 +267,7 @@
             border: 1px solid #222;
             transform: translateY(20px);
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
         }
 
         .modal-overlay.open .modal-content {
@@ -213,10 +276,79 @@
 
         .modal-content h2 { 
             margin-top: 0; 
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             font-weight: 300; 
             font-size: 1.5rem;
             letter-spacing: -0.02em;
+        }
+
+        .modal-mode-tabs {
+            display: -webkit-flex;
+            display: flex;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-mode-tab {
+            -webkit-flex: 1;
+            flex: 1;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.65);
+            border: none;
+            border-radius: 9px;
+            padding: 0.7rem 0.5rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 400;
+            cursor: pointer;
+            outline: none;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .modal-mode-tab.active {
+            background: var(--bg-yellow);
+            color: #000;
+            font-weight: 700;
+        }
+
+        .settings-group.hidden-group {
+            display: none;
+        }
+
+        .mode-hint {
+            margin: 0 0 0.75rem 0;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.55);
+            line-height: 1.4;
+        }
+
+        .time-inputs-row {
+            display: -webkit-flex;
+            display: flex;
+        }
+
+        .time-inputs-row .time-field {
+            -webkit-flex: 1;
+            flex: 1;
+        }
+
+        .time-inputs-row .time-field:first-child {
+            margin-right: 0.75rem;
+        }
+
+        .input-error {
+            margin-top: 0.75rem;
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            min-height: 1.1rem;
+            display: none;
+        }
+
+        .input-error.visible {
+            display: block;
         }
         
         .modal-content label { 
@@ -225,6 +357,10 @@
             opacity: 0.7; 
             font-size: 0.9rem; 
             letter-spacing: 0.02em;
+        }
+
+        .time-inputs-row label {
+            margin-top: 0.25rem;
         }
 
         .modal-content input {
@@ -247,8 +383,8 @@
             border-color: var(--bg-yellow);
         }
 
-        .modal-content button {
-            margin-top: 2rem; 
+        .modal-content .save-btn {
+            margin-top: 1.75rem; 
             width: 100%; 
             padding: 1.2rem;
             background: var(--bg-yellow); 
@@ -262,7 +398,7 @@
             transition: transform 0.1s, opacity 0.2s;
         }
 
-        .modal-content button:active { 
+        .modal-content .save-btn:active { 
             transform: scale(0.97); 
         }
     </style>
@@ -273,14 +409,20 @@
     <div class="timer-area" id="timer-area"></div>
 
     <!-- Tombol Layar Penuh -->
-    <div class="icon-btn fullscreen-btn" id="fullscreen-btn">
+    <div class="icon-btn fullscreen-btn" id="fullscreen-btn" aria-label="Layar Penuh">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
         </svg>
     </div>
 
+    <!-- Switcher Mode Utama -->
+    <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Pilih Mode">
+        <button type="button" class="mode-switch-btn active" id="switch-pomodoro" data-mode="pomodoro">Pamadoro</button>
+        <button type="button" class="mode-switch-btn" id="switch-focus" data-mode="focus">Fokus</button>
+    </div>
+
     <!-- Tombol Pengaturan -->
-    <div class="icon-btn settings-btn" id="settings-btn">
+    <div class="icon-btn settings-btn" id="settings-btn" aria-label="Pengaturan">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -291,13 +433,41 @@
     <div class="modal-overlay" id="modal-overlay">
         <div class="modal-content" id="modal-content">
             <h2>Pengaturan Waktu</h2>
-            <label>Lama Pomodoro (menit): 
-                <input type="number" id="work-input" value="25" min="1" max="120">
-            </label>
-            <label>Lama Istirahat (menit): 
-                <input type="number" id="rest-input" value="5" min="1" max="60">
-            </label>
-            <button id="save-btn">Simpan & Terapkan</button>
+
+            <div class="modal-mode-tabs" role="tablist" aria-label="Mode Timer">
+                <button type="button" class="modal-mode-tab active" id="tab-pomodoro" data-mode="pomodoro">Pamadoro</button>
+                <button type="button" class="modal-mode-tab" id="tab-focus" data-mode="focus">Mode Fokus</button>
+            </div>
+
+            <!-- Pengaturan Pamadoro -->
+            <div class="settings-group" id="pomodoro-settings">
+                <label>Lama Pomodoro (menit): 
+                    <input type="number" id="work-input" value="25" min="1" max="120">
+                </label>
+                <label>Lama Istirahat (menit): 
+                    <input type="number" id="rest-input" value="5" min="1" max="60">
+                </label>
+            </div>
+
+            <!-- Pengaturan Mode Fokus (Jam & Menit tanpa istirahat) -->
+            <div class="settings-group hidden-group" id="focus-settings">
+                <p class="mode-hint">Hitungan jam terus-menerus tanpa istirahat.</p>
+                <div class="time-inputs-row">
+                    <div class="time-field">
+                        <label>Jam:
+                            <input type="number" id="focus-hours-input" value="1" min="0" max="99">
+                        </label>
+                    </div>
+                    <div class="time-field">
+                        <label>Menit:
+                            <input type="number" id="focus-minutes-input" value="0" min="0" max="59">
+                        </label>
+                    </div>
+                </div>
+                <div class="input-error" id="focus-error"></div>
+            </div>
+
+            <button type="button" class="save-btn" id="save-btn">Simpan & Terapkan</button>
         </div>
     </div>
 
@@ -324,14 +494,19 @@
     </div>
 
     <script>
-        var WORK_TIME = 25 * 60; // 25 menit default
-        var REST_TIME = 5 * 60;  // 5 menit default
+        var WORK_TIME = 25 * 60;  // 25 menit default
+        var REST_TIME = 5 * 60;   // 5 menit default
+        var FOCUS_TIME = 60 * 60; // 1 jam 0 menit default
+
+        var appMode = 'pomodoro'; // 'pomodoro' atau 'focus'
+        var modalSelectedMode = 'pomodoro';
         
         var timeLeft = WORK_TIME;
         var currentTotalTime = WORK_TIME;
         var timerInterval = null;
         var isRunning = false;
         var isResting = false;
+        var isFinished = false;
 
         var timerArea = document.getElementById('timer-area');
         var timerDark = document.getElementById('timer-dark');
@@ -348,10 +523,106 @@
 
         var settingsBtn = document.getElementById('settings-btn');
         var fullscreenBtn = document.getElementById('fullscreen-btn');
+        var modeSwitch = document.getElementById('mode-switch');
+        var switchPomodoro = document.getElementById('switch-pomodoro');
+        var switchFocus = document.getElementById('switch-focus');
+
         var modalOverlay = document.getElementById('modal-overlay');
+        var tabPomodoro = document.getElementById('tab-pomodoro');
+        var tabFocus = document.getElementById('tab-focus');
+        var pomodoroSettings = document.getElementById('pomodoro-settings');
+        var focusSettings = document.getElementById('focus-settings');
         var workInput = document.getElementById('work-input');
         var restInput = document.getElementById('rest-input');
+        var focusHoursInput = document.getElementById('focus-hours-input');
+        var focusMinutesInput = document.getElementById('focus-minutes-input');
+        var focusError = document.getElementById('focus-error');
         var saveBtn = document.getElementById('save-btn');
+
+        function padTwo(num) {
+            return num < 10 ? '0' + num : '' + num;
+        }
+
+        function loadSettings() {
+            try {
+                var savedMode = localStorage.getItem('pamadoroku_mode');
+                var savedWork = parseInt(localStorage.getItem('pamadoroku_work'), 10);
+                var savedRest = parseInt(localStorage.getItem('pamadoroku_rest'), 10);
+                var savedFocus = parseInt(localStorage.getItem('pamadoroku_focus'), 10);
+
+                if (savedMode === 'pomodoro' || savedMode === 'focus') {
+                    appMode = savedMode;
+                }
+                if (!isNaN(savedWork) && savedWork >= 60) {
+                    WORK_TIME = savedWork;
+                }
+                if (!isNaN(savedRest) && savedRest >= 60) {
+                    REST_TIME = savedRest;
+                }
+                if (!isNaN(savedFocus) && savedFocus >= 60) {
+                    FOCUS_TIME = savedFocus;
+                }
+            } catch (e) {
+                // Abaikan jika localStorage tidak tersedia
+            }
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem('pamadoroku_mode', appMode);
+                localStorage.setItem('pamadoroku_work', '' + WORK_TIME);
+                localStorage.setItem('pamadoroku_rest', '' + REST_TIME);
+                localStorage.setItem('pamadoroku_focus', '' + FOCUS_TIME);
+            } catch (e) {
+                // Abaikan jika localStorage tidak tersedia
+            }
+        }
+
+        function setControlsHidden(hidden) {
+            if (hidden) {
+                settingsBtn.classList.add('hidden');
+                fullscreenBtn.classList.add('hidden');
+                modeSwitch.classList.add('hidden');
+            } else {
+                settingsBtn.classList.remove('hidden');
+                fullscreenBtn.classList.remove('hidden');
+                modeSwitch.classList.remove('hidden');
+            }
+        }
+
+        function syncModeUI() {
+            if (appMode === 'focus') {
+                switchPomodoro.classList.remove('active');
+                switchFocus.classList.add('active');
+                timerDark.classList.add('focus-format');
+                timerYellow.classList.add('focus-format');
+                document.title = 'Mode Fokus - Pamadoroku';
+            } else {
+                switchFocus.classList.remove('active');
+                switchPomodoro.classList.add('active');
+                timerDark.classList.remove('focus-format');
+                timerYellow.classList.remove('focus-format');
+                document.title = 'Pamadoroku';
+            }
+        }
+
+        function updateModalModeView(mode) {
+            modalSelectedMode = mode;
+            focusError.classList.remove('visible');
+            focusError.textContent = '';
+
+            if (mode === 'focus') {
+                tabPomodoro.classList.remove('active');
+                tabFocus.classList.add('active');
+                pomodoroSettings.classList.add('hidden-group');
+                focusSettings.classList.remove('hidden-group');
+            } else {
+                tabFocus.classList.remove('active');
+                tabPomodoro.classList.add('active');
+                focusSettings.classList.add('hidden-group');
+                pomodoroSettings.classList.remove('hidden-group');
+            }
+        }
 
         function setMessages(main, sub, visible) {
             mainDark.textContent = main;
@@ -368,17 +639,26 @@
             }
         }
 
+        function formatTime(totalSeconds) {
+            if (appMode === 'focus') {
+                var hours = Math.floor(totalSeconds / 3600);
+                var minutes = Math.floor((totalSeconds % 3600) / 60);
+                var seconds = totalSeconds % 60;
+                return padTwo(hours) + ':' + padTwo(minutes) + ':' + padTwo(seconds);
+            } else {
+                var mins = Math.floor(totalSeconds / 60);
+                var secs = totalSeconds % 60;
+                return padTwo(mins) + ':' + padTwo(secs);
+            }
+        }
+
         function updateDisplay() {
-            var minutes = Math.floor(timeLeft / 60);
-            var seconds = timeLeft % 60;
-            var mStr = minutes < 10 ? '0' + minutes : minutes;
-            var sStr = seconds < 10 ? '0' + seconds : seconds;
-            var timeString = mStr + ':' + sStr;
+            var timeString = formatTime(timeLeft);
             
             timerDark.textContent = timeString;
             timerYellow.textContent = timeString;
             
-            if (isResting) {
+            if (appMode === 'pomodoro' && isResting) {
                 progressLayer.style.transition = 'none';
                 progressLayer.style.width = '0%';
             } else {
@@ -420,55 +700,95 @@
 
         function startTimer() {
             if (isRunning) return;
+
+            if (appMode === 'focus' && (isFinished || timeLeft <= 0)) {
+                isFinished = false;
+                currentTotalTime = FOCUS_TIME;
+                timeLeft = FOCUS_TIME;
+                progressLayer.style.transition = 'none';
+                progressLayer.style.width = '0%';
+                void progressLayer.offsetWidth;
+                updateDisplay();
+            }
+
             isRunning = true;
-            settingsBtn.classList.add('hidden'); // Sembunyikan ikon pengaturan
-            fullscreenBtn.classList.add('hidden'); // Sembunyikan ikon fullscreen
+            setControlsHidden(true);
             
-            if (isResting) {
+            if (appMode === 'pomodoro' && isResting) {
                 setMessages('Istirahat', '', true);
             } else {
                 setMessages('', '', false);
             }
             
             timerInterval = setInterval(function() {
-                if (timeLeft <= 0) {
-                    if (!isResting) {
-                        isResting = true;
-                        currentTotalTime = REST_TIME;
-                        timeLeft = REST_TIME;
-                        setMessages('Istirahat', '', true);
-                        
-                        progressLayer.style.transition = 'none';
-                        progressLayer.style.width = '0%';
-                        void progressLayer.offsetWidth; // force reflow
+                if (appMode === 'focus') {
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        isFinished = true;
+                        setControlsHidden(false);
+                        setMessages('Selesai', 'Ketuk di mana saja untuk mulai ulang', true);
+                        updateDisplay();
+                        return;
                     } else {
-                        isResting = false;
-                        currentTotalTime = WORK_TIME;
-                        timeLeft = WORK_TIME;
-                        setMessages('', '', false);
-                        
-                        progressLayer.style.transition = 'none';
-                        progressLayer.style.width = '0%';
-                        void progressLayer.offsetWidth; // force reflow
+                        timeLeft--;
                     }
                 } else {
-                    timeLeft--;
+                    if (timeLeft <= 0) {
+                        if (!isResting) {
+                            isResting = true;
+                            currentTotalTime = REST_TIME;
+                            timeLeft = REST_TIME;
+                            setMessages('Istirahat', '', true);
+                            
+                            progressLayer.style.transition = 'none';
+                            progressLayer.style.width = '0%';
+                            void progressLayer.offsetWidth; // force reflow
+                        } else {
+                            isResting = false;
+                            currentTotalTime = WORK_TIME;
+                            timeLeft = WORK_TIME;
+                            setMessages('', '', false);
+                            
+                            progressLayer.style.transition = 'none';
+                            progressLayer.style.width = '0%';
+                            void progressLayer.offsetWidth; // force reflow
+                        }
+                    } else {
+                        timeLeft--;
+                    }
                 }
 
                 updateDisplay();
             }, 1000);
         }
 
-        function resetToWork() {
+        function resetTimer() {
             clearInterval(timerInterval);
             isResting = false;
             isRunning = false;
-            currentTotalTime = WORK_TIME;
-            timeLeft = WORK_TIME;
-            settingsBtn.classList.remove('hidden');
-            fullscreenBtn.classList.remove('hidden');
-            setMessages('Pamadoro', 'Ketuk di mana saja untuk memulai', true);
+            isFinished = false;
+
+            if (appMode === 'focus') {
+                currentTotalTime = FOCUS_TIME;
+                timeLeft = FOCUS_TIME;
+                setMessages('Mode Fokus', 'Ketuk di mana saja untuk memulai', true);
+            } else {
+                currentTotalTime = WORK_TIME;
+                timeLeft = WORK_TIME;
+                setMessages('Pamadoro', 'Ketuk di mana saja untuk memulai', true);
+            }
+
+            setControlsHidden(false);
+            syncModeUI();
             updateDisplay();
+        }
+
+        function switchMainMode(newMode) {
+            if (isRunning || newMode === appMode) return;
+            appMode = newMode;
+            saveSettings();
+            resetTimer();
         }
 
         // Tap di area timer
@@ -478,10 +798,36 @@
             } else {
                 clearInterval(timerInterval);
                 isRunning = false;
-                settingsBtn.classList.remove('hidden'); 
-                fullscreenBtn.classList.remove('hidden'); 
-                setMessages(isResting ? 'Istirahat Dijeda' : 'Jeda', 'Ketuk untuk melanjutkan', true);
+                setControlsHidden(false);
+                if (appMode === 'focus') {
+                    if (timeLeft <= 0) {
+                        isFinished = true;
+                        setMessages('Selesai', 'Ketuk di mana saja untuk mulai ulang', true);
+                    } else {
+                        setMessages('Jeda', 'Ketuk untuk melanjutkan', true);
+                    }
+                } else {
+                    setMessages(isResting ? 'Istirahat Dijeda' : 'Jeda', 'Ketuk untuk melanjutkan', true);
+                }
             }
+        });
+
+        // Switcher mode di layar utama
+        switchPomodoro.addEventListener('click', function(e) {
+            switchMainMode('pomodoro');
+        });
+
+        switchFocus.addEventListener('click', function(e) {
+            switchMainMode('focus');
+        });
+
+        // Switcher mode di dalam modal pengaturan
+        tabPomodoro.addEventListener('click', function(e) {
+            updateModalModeView('pomodoro');
+        });
+
+        tabFocus.addEventListener('click', function(e) {
+            updateModalModeView('focus');
         });
 
         // Buka pengaturan
@@ -489,6 +835,9 @@
             if (!isRunning) {
                 workInput.value = Math.floor(WORK_TIME / 60);
                 restInput.value = Math.floor(REST_TIME / 60);
+                focusHoursInput.value = Math.floor(FOCUS_TIME / 3600);
+                focusMinutesInput.value = Math.floor((FOCUS_TIME % 3600) / 60);
+                updateModalModeView(appMode);
                 modalOverlay.classList.add('open');
             }
         });
@@ -506,20 +855,68 @@
         });
 
         // Simpan & terapkan
-        saveBtn.addEventListener('click', function(e) {
-            var newWork = parseInt(workInput.value) || 25;
-            var newRest = parseInt(restInput.value) || 5;
-            
-            WORK_TIME = Math.max(1, newWork) * 60;
-            REST_TIME = Math.max(1, newRest) * 60;
-            
-            resetToWork();
+        function handleSave() {
+            if (modalSelectedMode === 'focus') {
+                var rawHours = parseInt(focusHoursInput.value, 10);
+                var rawMinutes = parseInt(focusMinutesInput.value, 10);
+                var hours = isNaN(rawHours) ? 0 : Math.max(0, rawHours);
+                var minutes = isNaN(rawMinutes) ? 0 : Math.max(0, rawMinutes);
+                var totalMinutes = (hours * 60) + minutes;
+
+                if (totalMinutes <= 0) {
+                    focusError.textContent = 'Minimal durasi fokus adalah 1 menit.';
+                    focusError.classList.add('visible');
+                    return;
+                }
+
+                var maxMinutes = (99 * 60) + 59;
+                if (totalMinutes > maxMinutes) {
+                    totalMinutes = maxMinutes;
+                }
+
+                FOCUS_TIME = totalMinutes * 60;
+                appMode = 'focus';
+            } else {
+                var newWork = parseInt(workInput.value, 10);
+                var newRest = parseInt(restInput.value, 10);
+
+                if (isNaN(newWork) || newWork < 1) newWork = 25;
+                if (isNaN(newRest) || newRest < 1) newRest = 5;
+
+                WORK_TIME = Math.min(120, newWork) * 60;
+                REST_TIME = Math.min(60, newRest) * 60;
+                appMode = 'pomodoro';
+            }
+
+            saveSettings();
+            resetTimer();
             modalOverlay.classList.remove('open');
+        }
+
+        saveBtn.addEventListener('click', handleSave);
+
+        // Bersihkan pesan error saat input fokus diubah
+        function clearFocusError() {
+            focusError.classList.remove('visible');
+            focusError.textContent = '';
+        }
+        focusHoursInput.addEventListener('input', clearFocusError);
+        focusMinutesInput.addEventListener('input', clearFocusError);
+
+        // Dukungan keyboard (Enter untuk simpan, Escape untuk tutup modal)
+        document.addEventListener('keydown', function(e) {
+            if (!modalOverlay.classList.contains('open')) return;
+            var key = e.key || e.keyCode;
+            if (key === 'Escape' || key === 'Esc' || key === 27) {
+                modalOverlay.classList.remove('open');
+            } else if (key === 'Enter' || key === 13) {
+                handleSave();
+            }
         });
 
         // Inisialisasi status awal
-        setMessages('Pamadoro', 'Ketuk di mana saja untuk memulai', true);
-        updateDisplay();
+        loadSettings();
+        resetTimer();
     </script>
 </body>
 </html>
